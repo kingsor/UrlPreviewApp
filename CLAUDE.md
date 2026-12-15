@@ -57,7 +57,11 @@ Browser-only services (`BrowserInterop` → `wwwroot/js/app.js` ES module, `Rece
 - Fixed-window rate limit per client IP on `/api/metadata` (policy `MetadataEndpoint.RateLimitPolicy`).
 - Config section `Preview` → `PreviewOptions` (timeouts, `MaxContentBytes`, `RequestsPerMinute`, `UserAgent`). `AllowPrivateNetworks=true` disables the SSRF guard — local debugging only.
 
+### Logging (server)
+
+Serilog (`AddSerilog` + `ReadFrom.Configuration` in `Program.cs`), server only, never in the Client. Sinks are named keys under `Serilog:WriteTo` (not an array, so environments add sinks instead of replacing them): Console in `appsettings.json`, Seq (`http://127.0.0.1:5341`) in `appsettings.Development.json`. Keep `WriteTo` as an object: with an array, configuration merges by index and Development would overwrite Console. Enrichers (`WithThreadId`, `WithProcessName`, `WithMachineName`, `WithEnvironmentName`) need their `Serilog.Enrichers.*` packages. `UseSerilogRequestLogging` drops `/healthz` and static files (paths with an extension) by logging them at Verbose.
+
 ### Tests
 
 - `LogicTests.cs`: Client logic and JSON contract round-trip.
-- `ServerTests.cs`: `MetadataMapper`, `NetworkGuard.IsPublic`, `MetadataService` with a stubbed `HttpMessageHandler`/`IHttpClientFactory` (no network), and endpoint tests via `WebApplicationFactory<Program>` (`Program` is exposed with `public partial class Program`).
+- `ServerTests.cs`: `MetadataMapper`, `NetworkGuard.IsPublic`, `MetadataService` with a stubbed `HttpMessageHandler`/`IHttpClientFactory` (no network), and endpoint tests via `AppFactory` (a `WebApplicationFactory<Program>` in the `Testing` environment, so no Seq) (`Program` is exposed with `public partial class Program`).

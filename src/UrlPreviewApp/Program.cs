@@ -2,6 +2,8 @@ using System.Net;
 using System.Text;
 using System.Threading.RateLimiting;
 using Microsoft.Extensions.Options;
+using Serilog;
+using Serilog.Events;
 using UrlPreviewApp.Client.Models;
 using UrlPreviewApp.Client.Services;
 using UrlPreviewApp.Components;
@@ -12,6 +14,13 @@ using UrlPreviewApp.Services;
 Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
 
 var builder = WebApplication.CreateBuilder(args);
+
+// Serilog replaces the default logging providers. Sinks and levels come from the "Serilog" section of
+// appsettings*.json (Console everywhere, Seq in Development), so a production sink can be added through
+// configuration (e.g. environment variables) without code changes.
+builder.Services.AddSerilog((services, logger) => logger
+    .ReadFrom.Configuration(builder.Configuration)
+    .ReadFrom.Services(services));
 
 builder.Services.AddRazorComponents()
     .AddInteractiveWebAssemblyComponents();
@@ -80,6 +89,8 @@ else
     // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
     app.UseHsts();
 }
+// One summary event per request (method, path, status, elapsed time).
+app.UseSerilogRequestLogging(options => options.GetLevel = GetRequestLogLevel);
 app.UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages: true);
 app.UseHttpsRedirection();
 
@@ -94,6 +105,21 @@ app.MapRazorComponents<App>()
     .AddAdditionalAssemblies(typeof(UrlPreviewApp.Client._Imports).Assembly);
 
 app.Run();
+
+// Health probes and static files (WASM framework, CSS, JS, images: any path with an extension) are logged
+// at Verbose, below the configured minimum level, so they do not flood the logs. Failures stay visible.
+static LogEventLevel GetRequestLogLevel(HttpContext context, double elapsedMs, Exception? exception)
+{
+    if (exception is not null || context.Response.StatusCode >= StatusCodes.Status500InternalServerError)
+    {
+        return LogEventLevel.Error;
+    }
+
+    var path = context.Request.Path;
+    return path.StartsWithSegments(HealthEndpoint.Path) || Path.HasExtension(path.Value)
+        ? LogEventLevel.Verbose
+        : LogEventLevel.Information;
+}
 
 /// <summary>Entry point, exposed for integration tests.</summary>
 public partial class Program;

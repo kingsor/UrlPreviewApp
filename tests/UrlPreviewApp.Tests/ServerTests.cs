@@ -2,7 +2,6 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Text;
 using System.Text.Json;
-using Microsoft.AspNetCore.Mvc.Testing;
 using UrlPreviewApp.Client;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
@@ -175,7 +174,7 @@ public class MetadataServiceTests
     }
 }
 
-public class MetadataEndpointTests(WebApplicationFactory<Program> factory) : IClassFixture<WebApplicationFactory<Program>>
+public class MetadataEndpointTests(AppFactory factory) : IClassFixture<AppFactory>
 {
     [Fact]
     public async Task Get_ReturnsBadRequestForInvalidUrl()
