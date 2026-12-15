@@ -117,6 +117,7 @@ La configurazione dell'app è nella sezione `Preview` di `appsettings.json`; si 
 
 - `ASPNETCORE_FORWARDEDHEADERS_ENABLED=true`: App Platform termina TLS davanti al container. Così l'app vede il vero IP del client (usato come chiave dal **rate limit per IP** di `/api/metadata`) e lo schema `https`.
 - Altri override possibili: `Preview__TimeoutSeconds`, `Preview__MaxContentBytes`, `Preview__SiteChecksTimeoutSeconds`, `Preview__UserAgent`.
+- Log: in produzione Serilog scrive solo sulla console, visibile in **Runtime Logs** di App Platform. Per inviarli anche altrove si aggiunge il pacchetto del sink e lo si configura con variabili d'ambiente `Serilog__WriteTo__<Nome>__Name` / `Serilog__WriteTo__<Nome>__Args__…` (vedi README, "Logging").
 - `instance_count: 1`: il rate limiter è in memoria, con più istanze ognuna avrebbe il suo contatore.
 - ⚠️ **Non impostare mai `Preview__AllowPrivateNetworks=true` in produzione**: disattiva la protezione SSRF (`NetworkGuard`).
 

@@ -55,6 +55,32 @@ AngleSharp therefore never reaches the WebAssembly bundle.
 | `RequestsPerMinute` | `30` | Rate limit per client IP. |
 | `UserAgent` | `Mozilla/5.0 (compatible; UrlPreviewApp/1.0; …)` | Sent to analyzed sites. |
 
+## Logging (Serilog)
+
+The server logs through [Serilog](https://serilog.net/), configured entirely in the `Serilog` section of
+`appsettings*.json` (the WebAssembly client keeps the default browser-console logging).
+
+| Environment | Sinks |
+|---|---|
+| all | Console |
+| Development | Console + [Seq](https://datalust.co/seq) at `http://127.0.0.1:5341` |
+
+Events are enriched with `ThreadId`, `ProcessName`, `MachineName` and `EnvironmentName` (packages `Serilog.Enrichers.*`). The minimum level is `Information` (`Debug` in Development).
+
+Sinks are configured as named keys (`Serilog:WriteTo:<name>`), not as an array, so each environment can add
+a sink without replacing the others. To add one in production, reference its package and set it with
+environment variables, e.g. `Serilog__WriteTo__Seq__Name=Seq` and `Serilog__WriteTo__Seq__Args__serverUrl=…`.
+
+Run Seq locally with Docker; the UI is at http://localhost:8081:
+
+```bash
+docker run -d --name seq -e ACCEPT_EULA=Y -e SEQ_FIRSTRUN_NOAUTHENTICATION=true -p 5341:5341 -p 8081:80 datalust/seq
+```
+
+`UseSerilogRequestLogging` writes one event per request. Health probes (`/healthz`) and static files are
+logged at `Verbose`, below the minimum level, so they are left out. Endpoint tests run in the `Testing`
+environment (`tests/UrlPreviewApp.Tests/AppFactory.cs`), so they do not send logs to Seq.
+
 ## UrlPreviewParser: local sources or NuGet
 
 `Directory.Build.props` selects how the library is referenced:

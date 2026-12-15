@@ -1,28 +1,33 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
 
-  <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
-    <Nullable>enable</Nullable>
-    <ImplicitUsings>enable</ImplicitUsings>
-    <BlazorDisableThrowNavigationException>true</BlazorDisableThrowNavigationException>
-  </PropertyGroup>
+    <PropertyGroup>
+        <TargetFramework>net10.0</TargetFramework>
+        <Nullable>enable</Nullable>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <BlazorDisableThrowNavigationException>true</BlazorDisableThrowNavigationException>
+    </PropertyGroup>
 
-  <ItemGroup>
-    <ProjectReference Include="..\UrlPreviewApp.Client\UrlPreviewApp.Client.csproj" />
-    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly.Server" Version="10.0.16" />
-  </ItemGroup>
+    <ItemGroup>
+        <PackageReference Include="Serilog.AspNetCore" Version="10.0.0" />
+        <PackageReference Include="Serilog.Enrichers.Environment" Version="3.0.1" />
+        <PackageReference Include="Serilog.Enrichers.Process" Version="3.0.0" />
+        <PackageReference Include="Serilog.Enrichers.Thread" Version="4.0.0" />
+        <PackageReference Include="Serilog.Sinks.Seq" Version="9.2.0" />
+        <ProjectReference Include="..\UrlPreviewApp.Client\UrlPreviewApp.Client.csproj" />
+        <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly.Server" Version="10.0.16" />
+    </ItemGroup>
 
-  <!-- UrlPreviewParser is used only on the server: AngleSharp never reaches the WebAssembly bundle. -->
-  <ItemGroup Condition="'$(UseLocalUrlPreviewParser)' == 'true'">
-    <ProjectReference Include="$(UrlPreviewParserProject)" />
-  </ItemGroup>
+    <!-- UrlPreviewParser is used only on the server: AngleSharp never reaches the WebAssembly bundle. -->
+    <ItemGroup Condition="'$(UseLocalUrlPreviewParser)' == 'true'">
+        <ProjectReference Include="$(UrlPreviewParserProject)" />
+    </ItemGroup>
 
-  <ItemGroup Condition="'$(UseLocalUrlPreviewParser)' != 'true'">
-    <PackageReference Include="UrlPreviewParser" Version="$(UrlPreviewParserVersion)" />
-  </ItemGroup>
+    <ItemGroup Condition="'$(UseLocalUrlPreviewParser)' != 'true'">
+        <PackageReference Include="UrlPreviewParser" Version="$(UrlPreviewParserVersion)" />
+    </ItemGroup>
 
-  <ItemGroup>
-    <InternalsVisibleTo Include="UrlPreviewApp.Tests" />
-  </ItemGroup>
+    <ItemGroup>
+        <InternalsVisibleTo Include="UrlPreviewApp.Tests" />
+    </ItemGroup>
 
 </Project>
